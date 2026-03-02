@@ -8,6 +8,23 @@
 port: 8765
 host: localhost
 
+# StreamableHTTP transport (enables remote MCP clients over HTTP)
+httpTransport:
+  # Enable HTTP transport (also enabled via --http or --http-port CLI flags)
+  enabled: true
+
+  # HTTP server port (must differ from WebSocket port above)
+  port: 3200
+
+  # HTTP server host
+  host: localhost
+
+  # HTTP endpoint path
+  endpoint: /mcp
+
+  # Return JSON responses instead of SSE streams
+  enableJsonResponse: false
+
 # Font database configuration
 fontDatabase:
   # Enable SQLite database for fast font search (recommended)

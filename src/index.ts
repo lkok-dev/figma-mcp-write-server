@@ -67,6 +67,19 @@ async function parseArgs(): Promise<Partial<ServerConfig>> {
       case '--port':
         if (value) config.port = parseInt(value, 10);
         break;
+      case '--http':
+        config.httpTransport = { ...config.httpTransport, enabled: true } as any;
+        i--; // no value argument consumed
+        break;
+      case '--http-port':
+        if (value) {
+          config.httpTransport = {
+            ...config.httpTransport,
+            enabled: true,
+            port: parseInt(value, 10)
+          } as any;
+        }
+        break;
       case '--check-port':
         if (value) {
           await checkPortStatus(parseInt(value, 10));
@@ -82,6 +95,8 @@ Usage: figma-mcp-write-server [options]
 
 Options:
   --port <number>              WebSocket server port (default: 8765)
+  --http                       Enable StreamableHTTP transport (default port: 3200)
+  --http-port <number>         Enable and set StreamableHTTP transport port
   --check-port <number>        Check if a port is available and show what's using it
   --help, -h                   Show this help message
 
@@ -90,7 +105,8 @@ Description:
   Includes automatic port management with zombie process detection and cleanup.
 
 Architecture:
-  Claude Desktop ↔ MCP Server (WebSocket Server) ↔ Figma MCP Write Bridge Plugin (WebSocket Client)
+  Claude Desktop ↔ MCP Server (stdio) ↔ WebSocket Server ↔ Figma MCP Write Bridge Plugin
+  HTTP Clients   ↔ MCP Server (StreamableHTTP, optional) ↗
 
 Setup:
   1. Start this MCP server: node dist/index.js
@@ -120,6 +136,12 @@ Examples:
   # Start server with custom WebSocket port
   node dist/index.js --port 9000
   
+  # Enable StreamableHTTP transport on default port 3200
+  node dist/index.js --http
+
+  # Enable StreamableHTTP transport on custom port
+  node dist/index.js --http-port 4000
+
   # Check what's using port 8765
   node dist/index.js --check-port 8765
 `);

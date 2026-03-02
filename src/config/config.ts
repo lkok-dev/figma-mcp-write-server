@@ -12,9 +12,18 @@ export interface FontDatabaseConfig {
   backgroundSync: boolean;
 }
 
+export interface HttpTransportConfig {
+  enabled: boolean;
+  port: number;
+  host: string;
+  endpoint: string;
+  enableJsonResponse: boolean;
+}
+
 export interface ServerConfig {
   port: number;
   host: string;
+  httpTransport: HttpTransportConfig;
   fontDatabase: FontDatabaseConfig;
   logging: {
     level: 'error' | 'warn' | 'info' | 'debug';
@@ -26,6 +35,13 @@ export interface ServerConfig {
 const DEFAULT_CONFIG: ServerConfig = {
   port: 8765,
   host: 'localhost',
+  httpTransport: {
+    enabled: true,
+    port: 3200,
+    host: 'localhost',
+    endpoint: '/mcp',
+    enableJsonResponse: false
+  },
   fontDatabase: {
     enabled: true,
     maxAgeHours: 24,
@@ -168,10 +184,13 @@ function mergeConfig(base: ServerConfig, override: Partial<ServerConfig>): Serve
   if (override.fontDatabase !== undefined) {
     result.fontDatabase = { ...result.fontDatabase, ...override.fontDatabase };
   }
+  if (override.httpTransport !== undefined) {
+    result.httpTransport = { ...result.httpTransport, ...override.httpTransport };
+  }
   if (override.logging !== undefined) {
     result.logging = { ...result.logging, ...override.logging };
   }
-  
+
   return result;
 }
 
@@ -195,6 +214,14 @@ function normalizeConfig(config: ServerConfig): ServerConfig {
   if (config.port < 1 || config.port > 65535) {
     logger.warn(`Invalid port ${config.port}, using default 8765`);
     config.port = 8765;
+  }
+
+  // Validate HTTP transport port range
+  if (config.httpTransport?.port !== undefined) {
+    if (config.httpTransport.port < 1 || config.httpTransport.port > 65535) {
+      logger.warn(`Invalid HTTP transport port ${config.httpTransport.port}, using default 3200`);
+      config.httpTransport.port = 3200;
+    }
   }
   
   // Validate max age hours
@@ -234,6 +261,33 @@ export function getConfigSchema(): any {
       host: {
         type: 'string',
         description: 'WebSocket server host'
+      },
+      httpTransport: {
+        type: 'object',
+        properties: {
+          enabled: {
+            type: 'boolean',
+            description: 'Enable StreamableHTTP transport for remote MCP clients'
+          },
+          port: {
+            type: 'number',
+            minimum: 1,
+            maximum: 65535,
+            description: 'HTTP transport port (default: 3200)'
+          },
+          host: {
+            type: 'string',
+            description: 'HTTP transport host (default: localhost)'
+          },
+          endpoint: {
+            type: 'string',
+            description: 'HTTP endpoint path (default: /mcp)'
+          },
+          enableJsonResponse: {
+            type: 'boolean',
+            description: 'Return JSON responses instead of SSE streams'
+          }
+        }
       },
       fontDatabase: {
         type: 'object',

@@ -22,7 +22,7 @@ export interface LegacyServerConfig {
 }
 
 // Re-export new config system
-export type { ServerConfig, FontDatabaseConfig } from '../config/config.js';
+export type { ServerConfig, FontDatabaseConfig, HttpTransportConfig } from '../config/config.js';
 export { loadConfig, saveConfig, getDefaultPaths } from '../config/config.js';
 
 export const DEFAULT_COMMUNICATION_CONFIG: CommunicationConfig = {
